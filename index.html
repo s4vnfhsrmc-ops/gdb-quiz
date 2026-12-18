@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F088B6">
+<title>Specials 2027 – Blindverkostung</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<style>
+:root{--pink:#F088B6;--lav:#FBE4EF;--ink:#231F20;--muted:#8A6A78;--paper:#fff;--ok:#2E7D53;--no:#B3384F}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:22px 20px 80px}
+body.host .wrap{max-width:1180px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.top img{width:46px;height:auto;flex:none}
+h1,h2,.ser{font-family:"Bookman Old Style",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.01em}
+h1{font-size:34px;line-height:1.1;margin:0 0 10px}
+h2{font-size:24px;line-height:1.2;margin:0 0 14px}
+.kick{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:0}
+p{line-height:1.5;margin:0 0 14px}
+.muted{color:var(--muted);font-size:14px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:15px 18px;background:var(--ink);
+  color:#fff;width:100%;cursor:pointer;margin-top:10px}
+button.alt{background:var(--lav);color:var(--ink)}
+button.ghost{background:transparent;color:var(--muted);font-weight:500;padding:10px}
+button.warn{background:#fff;color:var(--no);border:2px solid var(--lav)}
+button:disabled{opacity:.4;cursor:default}
+input{font:inherit;font-size:17px;width:100%;padding:15px 14px;border:2px solid var(--lav);border-radius:10px;
+  background:#fff;color:var(--ink);margin-top:8px}
+input:focus{outline:none;border-color:var(--pink)}
+label{display:block;font-size:13px;font-weight:700;margin-top:16px}
+.card{background:var(--lav);border-radius:14px;padding:18px;margin:14px 0}
+.card p:last-child{margin-bottom:0}
+.disc{width:92px;height:92px;border-radius:50%;background:var(--pink);display:flex;align-items:center;
+  justify-content:center;font-size:44px;margin:0 auto 16px}
+.disc.big{width:200px;height:200px;font-size:100px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;background:var(--lav);margin-bottom:8px}
+.row .rk{width:26px;color:var(--muted);font-weight:700}
+.row .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .pt{font-family:"Bookman Old Style",Georgia,serif;font-weight:700;font-size:22px}
+.row .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.row .dot.on{background:var(--pink)}
+.row.you{outline:2px solid var(--pink)}
+body.host .row{padding:14px 18px}
+body.host .row .nm{font-size:22px}
+body.host .row .pt{font-size:30px}
+.verdict{font-weight:700;margin:6px 0 0}
+.verdict.y{color:var(--ok)} .verdict.n{color:var(--no)}
+.bar{font-size:13px;color:var(--muted);border-top:1px solid var(--lav);margin-top:28px;padding-top:12px}
+.ctl{display:flex;gap:10px} .ctl button{flex:1}
+.url{word-break:break-all;font-size:15px;font-weight:600;margin:10px 0 0}
+#qr{background:#fff;padding:10px;display:inline-block;border-radius:10px}
+#qr img,#qr canvas{display:block}
+.hgrid{display:block}
+@media (min-width:900px){ .hgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:start} }
+#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:0 auto;background:var(--ink);
+  color:#fff;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.4;display:none;z-index:9}
+#toast.show{display:block}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="toast" role="status"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, onValue, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+/* ==================================================================
+   FIREBASE-KONFIGURATION
+   Hier den Block "firebaseConfig" aus der Firebase-Konsole einfügen:
+   Projekteinstellungen > Allgemein > Meine Apps > Web-App.
+   ================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyA4YprGH_NPO636NlYLygLuHGiGGOx8R4M",
+  authDomain: "gdb-quiz.firebaseapp.com",
+  databaseURL: "https://gdb-quiz-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "gdb-quiz",
+  storageBucket: "gdb-quiz.firebasestorage.app",
+  messagingSenderId: "766830280816",
+  appId: "1:766830280816:web:eaf10ac64df717b2a0f4b5"
+};
+/* ================================================================== */
+
+const GAME = ((new URLSearchParams(location.search).get("g")) || "kickoff")
+  .replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32) || "kickoff";
+const LOGO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 286 300"><path fill="#F088B6" fill-rule="evenodd" d="M150 73L142 73L141 135L139 135L128 126L120 123L101 123L85 131L79 137L73 148L71 154L72 174L80 188L90 196L105 201L116 201L132 195L139 189L141 190L141 202L139 209L131 218L119 223L102 223L90 218L82 208L72 208L78 219L85 225L93 229L108 232L123 231L135 226L144 218L150 203L152 167L160 175L170 180L180 182L190 181L208 172L219 157L222 145L221 131L216 119L203 106L191 101L174 101L165 104L153 114L151 113ZM107 131L120 132L131 138L137 145L141 155L141 170L136 181L129 188L115 193L105 193L92 188L82 177L79 168L79 158L85 144L95 135ZM175 109L190 109L197 112L207 121L213 134L213 147L208 159L199 168L190 172L174 172L167 169L156 158L152 150L151 136L155 124L163 115ZM113 12L85 21L63 33L51 42L33 60L19 80L11 96L5 113L0 138L0 165L3 182L10 205L23 230L40 251L64 271L86 283L103 289L121 293L154 294L174 291L201 282L228 266L253 242L265 225L276 202L282 182L285 165L285 139L281 117L273 94L258 68L235 43L217 30L190 17L167 11L126 10ZM120 20L158 19L170 21L193 28L220 43L242 63L257 83L268 106L274 128L276 154L273 181L264 207L249 232L227 255L213 265L194 275L168 283L153 285L130 285L117 283L96 277L75 267L51 249L33 228L20 205L12 181L9 154L12 123L22 94L34 74L54 52L74 37L100 25Z"/></svg>');
+
+// <logic>
+const ROUNDS = [
+  { n:1, name:"Chèvre & Miel",
+    sorte:["chevre","ziege","ziegen","ziegenkas","ziegenkase","geiss","geisskas","capra","goat"],
+    zutat:["honig","miel","miele","honey","frischkas","frischkase","ziegenmilch","milch","rahm"] },
+  { n:2, name:"Tomate",
+    sorte:["tomate","tomaten","tomat","pomodoro","tomato"],
+    zutat:["rahm","sahne","vollmilch","milch","tomatensaft"] },
+  { n:3, name:"Olive",
+    sorte:["olive","oliven","olivenol","oliva","huiledolive"],
+    zutat:["milch","vollmilch","rahm","ziegenkas","chevre","meersalz","fleurdesel","salz"] },
+  { n:4, name:"Ayran",
+    sorte:["ayran","airan","aryan"],
+    zutat:["joghurt","jogurt","yogurt","yoghurt","kreuzkummel","kummel","cumin","salz","milch"] },
+  { n:5, name:"Alge",
+    sorte:["alge","algen","algae","alga","seetang","kombu","nori","algue","seaweed","wakame"],
+    zutat:["dashi","hafer","zitrone","zitronensaft","citron","meersalz","fleurdesel","salz"] },
+  { n:6, name:"Thai Curry",
+    sorte:["curry","thaicurry","thai","currypaste"],
+    zutat:["kokos","kokosnuss","kokosmilch","coco","cocos","noixdecoco","kokosfett"] }
+];
+
+function norm(s){
+  return String(s || "").toLowerCase()
+    .replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").replace(/ß/g,"ss")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9]/g,"");
+}
+function lev(a, b){
+  const m = a.length, n = b.length, d = [];
+  for (let j = 0; j <= n; j++) d[j] = j;
+  for (let i = 1; i <= m; i++){
+    let prev = d[0]; d[0] = i;
+    for (let j = 1; j <= n; j++){
+      const tmp = d[j];
+      d[j] = Math.min(d[j] + 1, d[j-1] + 1, prev + (a.charAt(i-1) === b.charAt(j-1) ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return d[n];
+}
+function hits(answer, stems){
+  const all = norm(answer);
+  if (!all) return false;
+  const words = String(answer || "").split(/[\s,;:\/\-&+.()]+/).map(norm).filter(Boolean);
+  for (const s of stems){
+    if (all.includes(s)) return true;
+    const tol = s.length >= 8 ? 2 : (s.length >= 5 ? 1 : 0);
+    if (!tol) continue;
+    for (const w of words){
+      if (lev(w, s) <= tol) return true;
+      if (w.length > s.length && lev(w.slice(0, s.length), s) <= tol) return true;
+    }
+  }
+  return false;
+}
+function roundPoints(r, a){
+  const R = ROUNDS[r-1];
+  if (!R || !a) return 0;
+  return (hits(a.s, R.sorte) ? 3 : 0) + (hits(a.z, R.zutat) ? 1 : 0);
+}
+function isRevealed(r, st){
+  const cur = Number(st && st.round) || 0;
+  return r < cur || (r === cur && !!(st && st.reveal));
+}
+function visibleScore(answers, st){
+  let t = 0;
+  for (let r = 1; r <= 6; r++) if (isRevealed(r, st)) t += roundPoints(r, answers && answers[r]);
+  return t;
+}
+// </logic>
+
+/* ---------- state ---------- */
+let db = null, uid = null, ready = false, connected = false;
+let G = { host:null, state:{ round:0, reveal:false }, teams:{}, manual:{} };
+let lastKey = null, armedReset = false, heartbeat = null, toastTimer = null;
+const LS = "gdb_quiz_fb_" + GAME;
+let local = { role:null };
+try { const raw = localStorage.getItem(LS); if (raw) local = JSON.parse(raw) || { role:null }; } catch(e){}
+function saveLocal(){ try { localStorage.setItem(LS, JSON.stringify(local)); } catch(e){} }
+
+const P = sub => ref(db, "games/" + GAME + (sub ? "/" + sub : ""));
+const app = document.getElementById("app");
+const toastEl = document.getElementById("toast");
+
+function el(tag, cls, txt){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt !== undefined) e.textContent = txt;
+  return e;
+}
+function clear(){ while (app.firstChild) app.removeChild(app.firstChild); }
+function me(){ return (G.teams && uid && G.teams[uid]) || null; }
+function isHost(){ return !!(G.host && uid && G.host.uid === uid); }
+function cur(){ return Number(G.state && G.state.round) || 0; }
+function teamURL(){
+  return location.origin + location.pathname + (GAME !== "kickoff" ? "?g=" + encodeURIComponent(GAME) : "");
+}
+function toast(msg){
+  toastEl.textContent = msg; toastEl.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 6000);
+}
+function denied(e){ return String((e && (e.code || e.message)) || "").toUpperCase().includes("PERMISSION"); }
+function top(kicker){
+  const t = el("div", "top");
+  t.appendChild(el("p", "kick", kicker));
+  const img = el("img"); img.src = LOGO; img.alt = "Gelateria di Berna";
+  t.appendChild(img);
+  return t;
+}
+function statusBar(){ const b = el("div", "bar"); b.id = "status"; return b; }
+
+/* ---------- rendering with a guard, so typing is never interrupted ---------- */
+function viewKey(){
+  if (!uid || !ready) return "loading";
+  const st = G.state || {}, r = cur();
+  if (local.role === "host") return JSON.stringify(["h", isHost(), r, !!st.reveal]);
+  if (local.role === "team"){
+    const m = me() || {};
+    const ans = m.answers || {};
+    return JSON.stringify(["t", m.name || "", r, !!st.reveal, !!ans[r]]);
+  }
+  return "start";
+}
+function render(force){
+  const k = viewKey();
+  if (force || k !== lastKey){ lastKey = k; build(); }
+  refresh();
+}
+function build(){
+  clear();
+  document.body.classList.toggle("host", local.role === "host" && isHost());
+  if (!uid || !ready) return buildLoading();
+  if (local.role === "host") return buildHost();
+  if (local.role === "team"){
+    const m = me();
+    return (m && m.name) ? buildTeam() : buildName();
+  }
+  return buildStart();
+}
+
+function boardRows(){
+  const rows = [], seen = new Set(), st = G.state || {}, r = cur();
+  for (const [id, t] of Object.entries(G.teams || {})){
+    if (!t || !t.name) continue;
+    const name = String(t.name).slice(0, 28);
+    const ans = t.answers || {};
+    rows.push({ name, score: visibleScore(ans, st), you: id === uid, answered: r >= 1 && r <= 6 && !!ans[r] });
+    seen.add(name.toLowerCase());
+  }
+  for (const m of Object.values(G.manual || {})){
+    if (!m || !m.name) continue;
+    const name = String(m.name).slice(0, 28);
+    if (seen.has(name.toLowerCase())) continue;
+    rows.push({ name, score: Number(m.score) || 0, you: false, answered: false });
+  }
+  rows.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "de"));
+  return rows;
+}
+function fillBoard(box, showDots){
+  while (box.firstChild) box.removeChild(box.firstChild);
+  const rows = boardRows();
+  if (!rows.length){ box.appendChild(el("p", "muted", "Noch keine Teams.")); return; }
+  rows.forEach((x, i) => {
+    const row = el("div", "row" + (x.you ? " you" : ""));
+    row.appendChild(el("span", "rk", String(i + 1)));
+    row.appendChild(el("span", "nm", x.name));
+    if (showDots) row.appendChild(el("span", "dot" + (x.answered ? " on" : "")));
+    row.appendChild(el("span", "pt", String(x.score)));
+    box.appendChild(row);
+  });
+}
+function refresh(){
+  const s = document.getElementById("status");
+  if (s) s.textContent = !uid ? "Verbinde…" : (connected ? "Live verbunden" : "Keine Verbindung, versuche weiter…");
+  const ms = document.getElementById("myscore");
+  if (ms){ const m = me() || {}; ms.textContent = String(visibleScore(m.answers || {}, G.state)); }
+  const bd = document.getElementById("board");
+  if (bd) fillBoard(bd, local.role === "host");
+  const an = document.getElementById("answered");
+  if (an){
+    const r = cur(), teams = Object.values(G.teams || {}).filter(t => t && t.name);
+    const n = teams.filter(t => t.answers && t.answers[r]).length;
+    an.textContent = (r >= 1 && r <= 6) ? (n + " von " + teams.length + " Teams haben Probe " + r + " abgegeben.") : "";
+  }
+}
+
+/* ---------- screens ---------- */
+function buildLoading(){
+  app.appendChild(top("Gelateria di Berna"));
+  app.appendChild(el("h2", null, "Einen Moment…"));
+  app.appendChild(statusBar());
+}
+function buildStart(){
+  app.appendChild(top("Gelateria di Berna"));
+  app.appendChild(el("h1", null, "Specials 2027"));
+  app.appendChild(el("p", "muted", "Sechs salzige Glacen. Blind verkosten, raten, Punkte sammeln."));
+  const b1 = el("button", null, "Wir sind ein Team");
+  b1.onclick = () => { local.role = "team"; saveLocal(); render(true); };
+  app.appendChild(b1);
+  const b2 = el("button", "alt", "Spielleitung");
+  b2.onclick = () => claimHost(false);
+  app.appendChild(b2);
+  app.appendChild(statusBar());
+}
+function buildName(){
+  app.appendChild(top("Schritt 1"));
+  app.appendChild(el("h2", null, "Wie heisst euer Team?"));
+  const inp = el("input"); inp.placeholder = "z. B. Die Salzstreuer"; inp.maxLength = 28; inp.autocomplete = "off";
+  app.appendChild(inp);
+  const b = el("button", null, "Los geht's");
+  b.onclick = () => {
+    const v = (inp.value || "").trim().slice(0, 28);
+    if (!v){ inp.focus(); return; }
+    b.disabled = true;
+    set(P("teams/" + uid + "/name"), v).catch(e => { b.disabled = false; toast(denied(e) ? "Speichern nicht erlaubt. Sind die Firebase-Regeln veröffentlicht?" : "Speichern fehlgeschlagen. Nochmals versuchen."); });
+  };
+  inp.onkeydown = ev => { if (ev.key === "Enter") b.click(); };
+  app.appendChild(b);
+  const back = el("button", "ghost", "Zurück");
+  back.onclick = () => { local.role = null; saveLocal(); render(true); };
+  app.appendChild(back);
+  app.appendChild(statusBar());
+  setTimeout(() => inp.focus(), 50);
+}
+function scoreCard(){
+  const c = el("div", "card");
+  const p = el("p");
+  p.appendChild(document.createTextNode("Euer Punktestand: "));
+  const s = el("strong"); s.id = "myscore"; p.appendChild(s);
+  c.appendChild(p);
+  return c;
+}
+function answerCard(a){
+  const c = el("div", "card");
+  c.appendChild(el("p", null, "Sorte: " + (a.s || "(leer)")));
+  c.appendChild(el("p", null, "Hauptzutat: " + (a.z || "(leer)")));
+  return c;
+}
+function buildTeam(){
+  const m = me() || {}, ans = m.answers || {}, st = G.state || {}, r = cur();
+  app.appendChild(top(m.name));
+
+  if (r < 1){
+    app.appendChild(el("h2", null, "Bereit"));
+    app.appendChild(el("p", "muted", "Wartet, bis die Spielleitung die erste Probe freigibt."));
+    app.appendChild(scoreCard()); app.appendChild(statusBar()); return;
+  }
+  if (r > 6){
+    app.appendChild(el("h1", null, "Fertig"));
+    app.appendChild(scoreCard());
+    app.appendChild(el("h2", null, "Rangliste"));
+    const bd = el("div"); bd.id = "board"; app.appendChild(bd);
+    app.appendChild(statusBar()); return;
+  }
+
+  const R = ROUNDS[r-1], a = ans[r];
+  const d = el("div", "disc ser", String(r)); app.appendChild(d);
+
+  if (st.reveal){
+    app.appendChild(el("h2", null, "Auflösung: " + R.name));
+    if (a){
+      const c = answerCard(a);
+      const pts = roundPoints(r, a);
+      c.appendChild(el("p", "verdict " + (pts > 0 ? "y" : "n"), pts + (pts === 1 ? " Punkt" : " Punkte")));
+      app.appendChild(c);
+    } else {
+      app.appendChild(el("p", null, "Diese Runde habt ihr verpasst."));
+    }
+    app.appendChild(el("p", "muted", "Wartet auf die nächste Probe."));
+  } else if (a){
+    app.appendChild(el("h2", null, "Abgegeben"));
+    app.appendChild(answerCard(a));
+    app.appendChild(el("p", "muted", "Die Auflösung kommt gleich."));
+  } else {
+    app.appendChild(el("h2", null, "Was ist das?"));
+    app.appendChild(el("label", null, "Welche Sorte?"));
+    const i1 = el("input"); i1.placeholder = "Schreibt, was ihr denkt"; i1.maxLength = 60; i1.autocomplete = "off";
+    app.appendChild(i1);
+    app.appendChild(el("label", null, "Welche Hauptzutat?"));
+    const i2 = el("input"); i2.placeholder = "Eine Zutat genügt"; i2.maxLength = 60; i2.autocomplete = "off";
+    app.appendChild(i2);
+    const b = el("button", null, "Antwort abgeben");
+    b.onclick = () => {
+      const s = (i1.value || "").trim().slice(0, 60), z = (i2.value || "").trim().slice(0, 60);
+      if (!s && !z){ i1.focus(); return; }
+      b.disabled = true;
+      set(P("teams/" + uid + "/answers/" + r), { s, z }).catch(e => {
+        b.disabled = false;
+        toast(denied(e) ? "Für diese Probe ist schon eine Antwort gespeichert." : "Senden fehlgeschlagen. Nochmals versuchen.");
+      });
+    };
+    app.appendChild(b);
+  }
+  app.appendChild(scoreCard());
+  app.appendChild(statusBar());
+}
+
+async function claimHost(silent){
+  try {
+    await set(P("host"), { uid, t: serverTimestamp() });
+    local.role = "host"; saveLocal(); startHeartbeat(); render(true);
+  } catch(e){
+    local.role = "host"; saveLocal(); render(true);
+    if (!silent) toast("Die Spielleitung ist auf einem anderen Gerät aktiv. Sie wird nach 10 Minuten Inaktivität frei.");
+  }
+}
+function startHeartbeat(){
+  clearInterval(heartbeat);
+  heartbeat = setInterval(() => {
+    if (local.role === "host" && isHost()) set(P("host"), { uid, t: serverTimestamp() }).catch(() => {});
+  }, 60000);
+}
+function setState(round, reveal){
+  return set(P("state"), { round, reveal }).catch(e => toast(denied(e) ? "Nur die Spielleitung kann die Runde ändern." : "Änderung fehlgeschlagen."));
+}
+
+function buildHost(){
+  const st = G.state || {}, r = cur();
+  app.appendChild(top("Spielleitung · Spiel " + GAME));
+
+  if (!isHost()){
+    app.appendChild(el("h2", null, "Die Spielleitung ist auf einem anderen Gerät aktiv"));
+    app.appendChild(el("p", "muted", "Sie wird automatisch frei, wenn dort 10 Minuten lang nichts passiert."));
+    const retry = el("button", null, "Erneut versuchen"); retry.onclick = () => claimHost(false);
+    app.appendChild(retry);
+    const back = el("button", "ghost", "Rolle wechseln");
+    back.onclick = () => { local.role = null; saveLocal(); render(true); };
+    app.appendChild(back);
+    app.appendChild(statusBar()); return;
+  }
+
+  const grid = el("div", "hgrid"), left = el("div"), right = el("div");
+  grid.appendChild(left); grid.appendChild(right); app.appendChild(grid);
+
+  const title = r < 1 ? "Noch nicht gestartet" : (r > 6 ? "Spiel beendet" : "Probe " + r);
+  left.appendChild(el("h2", null, title));
+  if (r >= 1 && r <= 6){
+    left.appendChild(el("div", "disc big ser", String(r)));
+    if (st.reveal){
+      const c = el("div", "card");
+      c.appendChild(el("p", null, "Auflösung: " + ROUNDS[r-1].name));
+      left.appendChild(c);
+    }
+  }
+  const ctl = el("div", "ctl");
+  const prev = el("button", "alt", "Zurück");
+  prev.disabled = r < 1;
+  prev.onclick = () => setState(Math.max(0, r - 1), false);
+  const next = el("button", null, r < 1 ? "Probe 1 freigeben" : (r < 6 ? "Nächste Probe" : (r === 6 ? "Abschliessen" : "Beendet")));
+  next.disabled = r > 6;
+  next.onclick = () => setState(Math.min(7, r + 1), false);
+  ctl.appendChild(prev); ctl.appendChild(next); left.appendChild(ctl);
+  if (r >= 1 && r <= 6){
+    const rev = el("button", "alt", st.reveal ? "Auflösung verbergen" : "Auflösung zeigen");
+    rev.onclick = () => setState(r, !st.reveal);
+    left.appendChild(rev);
+  }
+  const an = el("p", "muted"); an.id = "answered"; an.style.marginTop = "14px"; left.appendChild(an);
+
+  const qc = el("div", "card");
+  qc.appendChild(el("p", "muted", "Teams scannen oder öffnen:"));
+  const qr = el("div"); qr.id = "qr"; qc.appendChild(qr);
+  qc.appendChild(el("p", "url", teamURL()));
+  left.appendChild(qc);
+  drawQR(qr, 0);
+
+  right.appendChild(el("h2", null, "Rangliste"));
+  right.appendChild(el("p", "muted", "Punkte zählen erst nach der Auflösung. Rosa Punkt: hat abgegeben."));
+  const bd = el("div"); bd.id = "board"; right.appendChild(bd);
+
+  const mh = el("h2", null, "Punkte von Hand"); mh.style.marginTop = "28px"; right.appendChild(mh);
+  right.appendChild(el("p", "muted", "Für ein Team ohne Handy: Name und Total eintragen."));
+  const mn = el("input"); mn.placeholder = "Teamname"; mn.maxLength = 28; right.appendChild(mn);
+  const mp = el("input"); mp.placeholder = "Punkte (0 bis 24)"; mp.inputMode = "numeric"; right.appendChild(mp);
+  const ma = el("button", "alt", "Eintragen");
+  ma.onclick = () => {
+    const n = (mn.value || "").trim().slice(0, 28), v = parseInt(mp.value, 10);
+    if (!n || isNaN(v)){ (n ? mp : mn).focus(); return; }
+    const key = norm(n).slice(0, 40) || "team";
+    set(P("manual/" + key), { name: n, score: Math.max(0, Math.min(24, v)) })
+      .then(() => { mn.value = ""; mp.value = ""; })
+      .catch(() => toast("Eintragen fehlgeschlagen."));
+  };
+  right.appendChild(ma);
+
+  const reset = el("button", "warn", "Neues Spiel");
+  reset.onclick = () => {
+    if (!armedReset){
+      armedReset = true; reset.textContent = "Alles löschen? Nochmals tippen";
+      setTimeout(() => { armedReset = false; reset.textContent = "Neues Spiel"; }, 4000);
+      return;
+    }
+    armedReset = false;
+    Promise.all([ set(P("teams"), null), set(P("manual"), null), set(P("state"), { round:0, reveal:false }) ])
+      .then(() => toast("Neues Spiel bereit."))
+      .catch(() => toast("Zurücksetzen fehlgeschlagen."));
+  };
+  right.appendChild(reset);
+  const back = el("button", "ghost", "Rolle wechseln");
+  back.onclick = () => {
+    clearInterval(heartbeat);
+    set(P("host"), null).catch(() => {});
+    local.role = null; saveLocal(); render(true);
+  };
+  right.appendChild(back);
+  app.appendChild(statusBar());
+}
+function drawQR(box, tries){
+  if (window.QRCode){
+    try { new window.QRCode(box, { text: teamURL(), width: 190, height: 190, colorDark: "#231F20", colorLight: "#ffffff" }); }
+    catch(e){ box.style.display = "none"; }
+  } else if (tries < 5){
+    setTimeout(() => drawQR(box, tries + 1), 800);
+  } else {
+    box.style.display = "none";
+  }
+}
+
+function fatal(title, text){
+  clear();
+  app.appendChild(top("Gelateria di Berna"));
+  app.appendChild(el("h2", null, title));
+  app.appendChild(el("p", "muted", text));
+}
+
+/* ---------- start ---------- */
+if (!firebaseConfig.apiKey || !firebaseConfig.databaseURL){
+  fatal("Noch nicht eingerichtet", "Die Firebase-Konfiguration fehlt in dieser Datei. Siehe Anleitung: firebaseConfig oben im Code einfügen.");
+} else {
+  const fb = initializeApp(firebaseConfig);
+  const auth = getAuth(fb);
+  db = getDatabase(fb);
+  render();
+  onValue(ref(db, ".info/connected"), s => { connected = s.val() === true; refresh(); });
+  onAuthStateChanged(auth, u => {
+    if (!u || uid) return;
+    uid = u.uid;
+    onValue(P(""), snap => {
+      const v = snap.val() || {};
+      G = { host: v.host || null, state: v.state || { round:0, reveal:false }, teams: v.teams || {}, manual: v.manual || {} };
+      if (!ready){
+        ready = true;
+        if (local.role === "host"){ if (isHost()) startHeartbeat(); else claimHost(true); }
+      }
+      render();
+    }, err => {
+      fatal("Datenbank nicht erreichbar", "Sind die Regeln in Firebase veröffentlicht und ist die Realtime Database angelegt? (" + (err && (err.code || err.message)) + ")");
+    });
+  });
+  signInAnonymously(auth).catch(e => {
+    fatal("Anmeldung fehlgeschlagen", "Ist in Firebase unter Authentication die anonyme Anmeldung aktiviert? (" + (e && (e.code || e.message)) + ")");
+  });
+}
+</script>
+</body>
+</html>
