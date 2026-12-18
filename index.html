@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F088B6">
-<title>Specials 2027 – Blindverkostung</title>
+<title>Specials 2027 · Blindverkostung</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
 :root{--pink:#F088B6;--lav:#FBE4EF;--ink:#231F20;--muted:#8A6A78;--paper:#fff;--ok:#2E7D53;--no:#B3384F}
@@ -64,6 +64,65 @@ button.vb.y{background:var(--ok)} button.vb.n{background:var(--no)}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:0 auto;background:var(--ink);
   color:#fff;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.4;display:none;z-index:9}
 #toast.show{display:block}
+/* Live-Rangliste für den Beamer */
+body.board .wrap{max-width:none;padding:0}
+.bstage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:4vh 4vw;
+  background:repeating-linear-gradient(90deg,#F088B6 0%,#F7B8D4 4%,#fff 10%,#F7B8D4 16%,#F088B6 20%)}
+.bcard{background:#fff;border-radius:28px;box-shadow:0 24px 70px rgba(35,31,32,.14);width:min(1560px,100%);padding:3.4vh 3.4vw 2.6vh}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:2.4vh}
+.bgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:3.4vw;align-items:start}
+.bright h1{font-size:clamp(30px,3.4vw,54px);margin:0 0 4px}
+.bleft{background:var(--lav);border-radius:22px;padding:3.4vh 2.6vw;min-height:58vh;display:flex;flex-direction:column;justify-content:center}
+.bleft h1{font-size:clamp(34px,4.4vw,68px);margin:0 0 1.6vh}
+.bleft .disc{width:min(26vh,210px);height:min(26vh,210px);font-size:min(14vh,110px);margin:0 0 3vh;background:var(--pink)}
+.bleft .bnote{font-size:clamp(17px,1.7vw,24px);margin:0}
+.bleft #bcount{font-size:clamp(17px,1.7vw,24px);font-weight:700;margin-top:2vh}
+.bqr{background:#fff;padding:12px;border-radius:14px;display:inline-block;margin:0 0 2.4vh;align-self:flex-start}
+.bqr img,.bqr canvas{display:block}
+.gtop{display:flex;align-items:center;gap:1.4vw;margin-bottom:1.6vh}
+.gtop .bdg{width:clamp(56px,6vw,88px);height:clamp(56px,6vw,88px);border-radius:50%;background:var(--pink);display:flex;align-items:center;justify-content:center;
+  font-family:"Bookman Old Style",Georgia,serif;font-weight:700;font-size:clamp(26px,3vw,44px);flex:none}
+.gtop h1{margin:0}
+.mut{display:flex;align-items:center;gap:8px;margin:0 0 2.6vh;font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--muted)}
+.mut i{width:16px;height:16px;border-radius:50%;background:#EDE6E9;display:inline-block}
+.mut i.on{background:var(--pink)}
+.ginfo{display:grid;gap:1.4vh}
+.ginfo div{background:#fff;border-radius:14px;padding:1.6vh 1.4vw}
+.ginfo b{display:block;font-size:clamp(13px,1.1vw,16px);color:var(--muted);margin-bottom:4px}
+.ginfo span{font-size:clamp(18px,1.8vw,26px);font-weight:600}
+.bhead .kick{font-size:13px}
+.bhead img{width:clamp(46px,4.6vw,66px);height:auto;flex:none}
+.bsub{font-size:clamp(16px,1.6vw,22px);color:var(--muted);margin:0}
+.blist{position:relative}
+.brow{display:grid;grid-template-columns:clamp(44px,4.4vw,60px) minmax(0,1.3fr) minmax(0,1fr) clamp(56px,5vw,84px);
+  align-items:center;gap:clamp(12px,1.6vw,24px);padding:clamp(8px,1.3vh,14px) clamp(12px,1.4vw,22px);border-radius:16px;
+  background:var(--lav);margin-bottom:clamp(6px,1vh,12px);transition:transform .7s cubic-bezier(.2,.8,.2,1),background .4s,opacity .4s}
+.brk{width:clamp(40px,4vw,56px);height:clamp(40px,4vw,56px);border-radius:50%;background:var(--pink);display:flex;align-items:center;
+  justify-content:center;font-family:"Bookman Old Style",Georgia,serif;font-weight:700;font-size:clamp(18px,1.9vw,26px)}
+.bnm{font-size:clamp(20px,2.4vw,36px);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bbar{height:clamp(10px,1.3vh,16px);border-radius:9px;background:#fff;overflow:hidden}
+.bbar span{display:block;height:100%;width:0;background:var(--pink);border-radius:9px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bpt{font-family:"Bookman Old Style",Georgia,serif;font-weight:700;font-size:clamp(28px,3.2vw,48px);text-align:right}
+.blist.many .brow{padding:6px 14px;margin-bottom:6px}
+.blist.many .bnm{font-size:clamp(17px,1.8vw,26px)} .blist.many .bpt{font-size:clamp(22px,2.4vw,34px)}
+.brow.top1{background:var(--pink)} .brow.top1 .brk{background:#fff} .brow.top1 .bbar{background:#F7B8D4} .brow.top1 .bbar span{background:var(--ink)}
+.brow.hid{opacity:.45} .brow.hid .bnm{color:var(--muted)} .brow.hid .bbar,.brow.hid .bpt{visibility:hidden}
+.brow.bump{animation:bump .9s}
+@keyframes bump{0%{background:var(--lav)}25%{background:#F7B8D4}100%{background:var(--lav)}}
+.bfoot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:2.4vh;color:var(--muted);font-size:14px}
+.bfoot .btns{display:flex;gap:10px} .bfoot button{width:auto;margin:0;padding:12px 18px}
+.blive i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pink);margin-right:8px;animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.bwin{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:rgba(255,255,255,.94);overflow:hidden;padding:4vw}
+.bwin.on{display:flex;animation:fadein .7s}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.bwin .disc{width:min(30vh,240px);height:min(30vh,240px);font-size:min(16vh,128px);margin-bottom:3vh}
+.bwin h2{font-size:clamp(22px,2.6vw,36px);color:var(--muted);margin:0 0 1vh}
+.bwin .wn{font-family:"Bookman Old Style",Georgia,serif;font-weight:700;font-size:clamp(44px,7vw,110px);line-height:1.05;margin:0 0 2vh}
+.bwin .wp{font-size:clamp(18px,2vw,28px);margin:0}
+.conf{position:absolute;top:-4vh;width:14px;height:14px;border-radius:50%;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
 </style>
 </head>
 <body>
@@ -91,6 +150,7 @@ const firebaseConfig = {
 };
 /* ================================================================== */
 
+const VIEW = /^(rangliste|board)$/i.test(new URLSearchParams(location.search).get("view") || "") ? "board" : "";
 const GAME = ((new URLSearchParams(location.search).get("g")) || "kickoff")
   .replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32) || "kickoff";
 const LOGO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 286 300"><path fill="#F088B6" fill-rule="evenodd" d="M150 73L142 73L141 135L139 135L128 126L120 123L101 123L85 131L79 137L73 148L71 154L72 174L80 188L90 196L105 201L116 201L132 195L139 189L141 190L141 202L139 209L131 218L119 223L102 223L90 218L82 208L72 208L78 219L85 225L93 229L108 232L123 231L135 226L144 218L150 203L152 167L160 175L170 180L180 182L190 181L208 172L219 157L222 145L221 131L216 119L203 106L191 101L174 101L165 104L153 114L151 113ZM107 131L120 132L131 138L137 145L141 155L141 170L136 181L129 188L115 193L105 193L92 188L82 177L79 168L79 158L85 144L95 135ZM175 109L190 109L197 112L207 121L213 134L213 147L208 159L199 168L190 172L174 172L167 169L156 158L152 150L151 136L155 124L163 115ZM113 12L85 21L63 33L51 42L33 60L19 80L11 96L5 113L0 138L0 165L3 182L10 205L23 230L40 251L64 271L86 283L103 289L121 293L154 294L174 291L201 282L228 266L253 242L265 225L276 202L282 182L285 165L285 139L281 117L273 94L258 68L235 43L217 30L190 17L167 11L126 10ZM120 20L158 19L170 21L193 28L220 43L242 63L257 83L268 106L274 128L276 154L273 181L264 207L249 232L227 255L213 265L194 275L168 283L153 285L130 285L117 283L96 277L75 267L51 249L33 228L20 205L12 181L9 154L12 123L22 94L34 74L54 52L74 37L100 25Z"/></svg>');
@@ -102,20 +162,20 @@ const APP_CHECK_SITE_KEY = "6LdebEouAAAAAJ_Sx5w1sMTntjUyHcn1sDenWvkE";   // reCA
 // <logic>
 // Akzeptierte Antworten pro Probe. Ein Eintrag mit "=" zählt nur als ganzes Wort.
 const ROUNDS = [
-  { n:1, name:"Chèvre & Miel", hint:"Rahmglace mit Ziegenfrischkäse und Honig. Richtig ist jede Antwort, die Ziege oder Käse erkennt (Ziegenkäse, Geiss, chèvre, fromage, Käse allein, Cheesecake). Nur Honig allein ist falsch.",
+  { n:1, name:"Chèvre & Miel", sach:"Rahmeis", zut:"Ziegenfrischkäse, Vollmilch, Rahm, Honig", all:"Milch", mut:1, hint:"Rahmglace mit Ziegenfrischkäse und Honig. Richtig ist jede Antwort, die Ziege oder Käse erkennt (Ziegenkäse, Geiss, chèvre, fromage, Käse allein, Cheesecake). Nur Honig allein ist falsch.",
     ok:["chevre","ziege","ziegen","ziegenkase","ziegenkaese","geiss","gaiss","goat","capra","caprino",
         "kase","kaese","=chas","fromage","formaggio","cheese","queso"] },
-  { n:2, name:"Tomate", hint:"Glace mit Tomatensaft. Richtig ist Tomate in jeder Form (Tomaten, pomodoro, Tomatensuppe, Ketchup, Gazpacho, Bloody Mary).",
+  { n:2, name:"Tomate", sach:"Rahmeis", zut:"Tomatensaft, Vollmilch, Rahm", all:"Milch", mut:3, hint:"Glace mit Tomatensaft. Richtig ist Tomate in jeder Form (Tomaten, pomodoro, Tomatensuppe, Ketchup, Gazpacho, Bloody Mary).",
     ok:["tomate","tomaten","tomat","tomato","pomodoro","paradeiser","ketchup","gazpacho","bloodymary","passata"] },
-  { n:3, name:"Olive", hint:"Milchglace mit Olivenöl, etwas Ziegenfrischkäse und Meersalz. Richtig ist Olive oder Olivenöl in jeder Sprache. Nur Käse oder nur Salz ist falsch.",
+  { n:3, name:"Olive", sach:"Speiseeis", zut:"Vollmilch, Ziegenfrischkäse, Olivenöl, Fleur de Sel", all:"Milch", mut:2, hint:"Milchglace mit Olivenöl, etwas Ziegenfrischkäse und Meersalz. Richtig ist Olive oder Olivenöl in jeder Sprache. Nur Käse oder nur Salz ist falsch.",
     ok:["olive","oliven","olivenol","olivenoel","oliva","=olio","tapenade"] },
-  { n:4, name:"Ayran", hint:"Glace nach Art des türkischen Ayran, also gesalzener Joghurt. Richtig ist Ayran oder Joghurt in jeder Form (salziger Joghurt, yaourt, Lassi, Kefir, Buttermilch, Tzatziki).",
+  { n:4, name:"Ayran", sach:"Milcheis", zut:"Ayran, Vollmilch, Rahm, Kreuzkümmel", all:"Milch", mut:5, hint:"Glace nach Art des türkischen Ayran, also gesalzener Joghurt. Richtig ist Ayran oder Joghurt in jeder Form (salziger Joghurt, yaourt, Lassi, Kefir, Buttermilch, Tzatziki).",
     ok:["ayran","airan","aryan","ajran","joghurt","jogurt","yogurt","yoghurt","yaourt","yogourt","yogur","jogourt",
         "=lassi","kefir","doogh","buttermilch","babeurre","tzatziki"] },
-  { n:5, name:"Alge", hint:"Wassereis mit Algen (Algendashi) und Meersalz. Richtig ist Alge in jeder Sprache oder Form (Algen, algue, alga, Seetang, Nori, Kombu, Wakame, Spirulina, Dashi, seaweed). Nur \"Meer\" oder nur Salz ist falsch.",
+  { n:5, name:"Alge", sach:"Wassereis", zut:"Algendashi, Hafervollkornmehl, Zitronensaft, Fleur de Sel", all:"Gluten (Hafer), noch zu bestätigen", mut:6, hint:"Wassereis mit Algen (Algendashi) und Meersalz. Richtig ist Alge in jeder Sprache oder Form (Algen, algue, alga, Seetang, Nori, Kombu, Wakame, Spirulina, Dashi, seaweed). Nur \"Meer\" oder nur Salz ist falsch.",
     ok:["alge","algen","algue","alga","algae","seetang","=tang","seegras","seaweed","nori","kombu","wakame",
         "spirulina","dashi","kelp"] },
-  { n:6, name:"Thai Curry", hint:"Glace mit Kokos und Thai-Currypaste, leicht scharf. Richtig ist Curry oder Thai-Curry (rotes oder grünes Curry, Massaman, Panang). Nur Kokos oder nur Chili ist falsch.",
+  { n:6, name:"Thai Curry", sach:"Speiseeis, vegan", zut:"Kokosnuss, rote Currypaste, Kokosfett", all:"Soja", mut:4, hint:"Glace mit Kokos und Thai-Currypaste, leicht scharf. Richtig ist Curry oder Thai-Curry (rotes oder grünes Curry, Massaman, Panang). Nur Kokos oder nur Chili ist falsch.",
     ok:["curry","thai","currypaste","massaman","panang","=kari"] }
 ];
 
@@ -216,6 +276,9 @@ function cur(){ return Number(G.state && G.state.round) || 0; }
 function teamURL(){
   return location.origin + location.pathname + (GAME !== "kickoff" ? "?g=" + encodeURIComponent(GAME) : "");
 }
+function boardURL(){
+  return location.origin + location.pathname + "?view=rangliste" + (GAME !== "kickoff" ? "&g=" + encodeURIComponent(GAME) : "");
+}
 function toast(msg){
   toastEl.textContent = msg; toastEl.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 6000);
@@ -233,6 +296,7 @@ function statusBar(){ const b = el("div", "bar"); b.id = "status"; return b; }
 /* ---------- rendering with a guard, so typing is never interrupted ---------- */
 function viewKey(){
   if (!uid || !ready) return "loading";
+  if (VIEW === "board") return "board";
   const st = G.state || {}, r = cur();
   if (local.role === "host") return JSON.stringify(["h", isHost(), r, !!st.reveal]);
   if (local.role === "team"){
@@ -249,8 +313,10 @@ function render(force){
 }
 function build(){
   clear();
-  document.body.classList.toggle("host", local.role === "host" && isHost());
+  document.body.classList.toggle("host", VIEW !== "board" && local.role === "host" && isHost());
+  document.body.classList.toggle("board", VIEW === "board");
   if (!uid || !ready) return buildLoading();
+  if (VIEW === "board") return buildBoard();
   if (local.role === "host") return buildHost();
   if (local.role === "team"){
     const m = me();
@@ -317,6 +383,7 @@ function fillAnswers(box){
   }
 }
 function refresh(){
+  fillBig();
   const s = document.getElementById("status");
   if (s) s.textContent = !uid ? "Verbinde…" : (connected ? "Live verbunden" : "Keine Verbindung, versuche weiter…");
   const ms = document.getElementById("myscore");
@@ -462,6 +529,204 @@ function setState(round, reveal){
   return set(P("state"), { round, reveal }).catch(e => toast(denied(e) ? "Nur die Spielleitung kann die Runde ändern." : "Änderung fehlgeschlagen."));
 }
 
+/* ---------- Live-Rangliste für den Beamer (?view=rangliste) ---------- */
+const cer = { on:false, shown:0 };
+let brows = new Map(), winShown = false;
+function revealedRounds(){
+  const r = cur(), st = G.state || {};
+  if (r > 6) return 6;
+  return Math.max(0, st.reveal ? r : r - 1);
+}
+let leftKey = null;
+const AUTO_CER = new URLSearchParams(location.search).has("siegerehrung");
+let autoCerDone = false;
+function buildBoard(){
+  brows = new Map(); winShown = false; leftKey = null;
+  if (AUTO_CER && !autoCerDone){ cer.on = true; cer.shown = 0; autoCerDone = true; }
+  const stage = el("div", "bstage"), card = el("div", "bcard");
+  stage.appendChild(card); app.appendChild(stage);
+  const head = el("div", "bhead");
+  head.appendChild(el("p", "kick", "Specials 2027 · Blindverkostung"));
+  const img = el("img"); img.src = LOGO; img.alt = "Gelateria di Berna"; head.appendChild(img);
+  card.appendChild(head);
+  const grid = el("div", "bgrid"); card.appendChild(grid);
+  const left = el("div", "bleft"); left.id = "bleft"; grid.appendChild(left);
+  const right = el("div", "bright"); grid.appendChild(right);
+  const h1 = el("h1", null, "Rangliste"); h1.id = "btitle"; right.appendChild(h1);
+  const sub = el("p", "bsub"); sub.id = "bsub"; right.appendChild(sub);
+  const sp = el("div"); sp.style.height = "2vh"; right.appendChild(sp);
+  const list = el("div", "blist"); list.id = "blist"; right.appendChild(list);
+  const empty = el("p", "muted", "Noch keine Teams."); empty.id = "bempty"; right.appendChild(empty);
+  const foot = el("div", "bfoot");
+  const live = el("span", "blive"); live.appendChild(el("i")); const st = el("span"); st.id = "status"; live.appendChild(st);
+  foot.appendChild(live);
+  const btns = el("div", "btns"); btns.id = "bbtns"; foot.appendChild(btns);
+  card.appendChild(foot);
+  const win = el("div", "bwin"); win.id = "bwin"; app.appendChild(win);
+  win.onclick = () => cerPrev();
+}
+function fillLeft(rows){
+  const box = document.getElementById("bleft");
+  if (!box) return;
+  const r = cur(), st = G.state || {}, rev = !!st.reveal;
+  const k = JSON.stringify([r, rev, cer.on]);
+  if (k !== leftKey){
+    leftKey = k;
+    while (box.firstChild) box.removeChild(box.firstChild);
+    if (cer.on){
+      box.appendChild(el("div", "disc ser", "1"));
+      box.appendChild(el("h1", null, "Siegerehrung"));
+      box.appendChild(el("p", "bnote", "Platz für Platz, von hinten nach vorne. Leertaste oder Klicker: nächster Platz."));
+    } else if (r < 1){
+      box.appendChild(el("p", "kick", "Gleich geht's los"));
+      box.appendChild(el("h1", null, "Mitspielen"));
+      const q = el("div", "bqr"); box.appendChild(q);
+      drawQR(q, 0, Math.round(Math.min(window.innerHeight * 0.3, 300)));
+      box.appendChild(el("p", "bnote", "Handy-Kamera auf den Code richten und den Teamnamen eingeben."));
+    } else if (r > 6){
+      box.appendChild(el("div", "disc ser", "6"));
+      box.appendChild(el("h1", null, "Alle Proben aufgelöst"));
+      box.appendChild(el("p", "bnote", "Bereit für die Siegerehrung? Leertaste oder Klicker startet sie."));
+    } else if (!rev){
+      box.appendChild(el("div", "disc ser", String(r)));
+      box.appendChild(el("h1", null, "Was ist das?"));
+      box.appendChild(el("p", "bnote", "Probe " + r + " von 6. Probieren, raten und die Antwort ins Handy tippen."));
+    } else {
+      const R = ROUNDS[r-1];
+      const gt = el("div", "gtop"); gt.appendChild(el("div", "bdg", String(r))); gt.appendChild(el("h1", null, R.name)); box.appendChild(gt);
+      const mu = el("div", "mut"); mu.appendChild(document.createTextNode("MUT "));
+      for (let i = 0; i < 6; i++) mu.appendChild(el("i", i < R.mut ? "on" : ""));
+      box.appendChild(mu);
+      const gi = el("div", "ginfo");
+      [["Sachbezeichnung", R.sach], ["Hauptzutaten", R.zut], ["Allergene", R.all]].forEach(([t, v]) => {
+        const d = el("div"); d.appendChild(el("b", null, t)); d.appendChild(el("span", null, v)); gi.appendChild(d);
+      });
+      box.appendChild(gi);
+    }
+    const c = el("p"); c.id = "bcount"; box.appendChild(c);
+  }
+  const c = document.getElementById("bcount");
+  if (c){
+    const teams = Object.entries(G.teams || {}).filter(([id, t]) => t && t.name);
+    let txt = "";
+    if (cer.on) txt = "";
+    else if (r < 1) txt = teams.length === 1 ? "1 Team ist dabei." : teams.length + " Teams sind dabei.";
+    else if (r <= 6 && !rev){
+      const n = teams.filter(([id, t]) => t.answers && t.answers[r]).length;
+      txt = n + " von " + teams.length + " Teams haben abgegeben.";
+    } else if (r <= 6){
+      const n = teams.filter(([id, t]) => isCorrect(r, t.answers && t.answers[r], id, G.verdict)).length;
+      txt = n === 1 ? "1 Team lag richtig." : n + " Teams lagen richtig.";
+    }
+    c.textContent = txt;
+  }
+}
+function cerStart(){ cer.on = true; cer.shown = 0; fillBig(); }
+function cerStop(){ cer.on = false; cer.shown = 0; fillBig(); }
+function cerNext(){ if (!cer.on) return cerStart(); cer.shown = Math.min(cer.shown + 1, boardRows().length); fillBig(); }
+function cerPrev(){ if (!cer.on) return; if (cer.shown > 0) cer.shown--; fillBig(); }
+document.addEventListener("keydown", ev => {
+  if (VIEW !== "board" || ev.target && ev.target.tagName === "INPUT") return;
+  const k = ev.key;
+  if (k === " " || k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || k === "Enter"){ ev.preventDefault(); cerNext(); }
+  else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp" || k === "Backspace"){ ev.preventDefault(); cerPrev(); }
+  else if (k === "Escape"){ cerStop(); }
+});
+function bigRow(){
+  const e = el("div", "brow");
+  e.appendChild(el("span", "brk")); e.appendChild(el("span", "bnm"));
+  const bar = el("div", "bbar"); bar.appendChild(el("span")); e.appendChild(bar);
+  e.appendChild(el("span", "bpt"));
+  return e;
+}
+function confetti(box){
+  const cols = ["#F088B6", "#231F20", "#F7B8D4", "#FBE4EF"];
+  for (let i = 0; i < 90; i++){
+    const c = el("span", "conf");
+    c.style.left = (Math.random() * 100) + "vw";
+    c.style.background = cols[i % cols.length];
+    const sz = 8 + Math.random() * 12; c.style.width = sz + "px"; c.style.height = sz + "px";
+    c.style.animationDuration = (2.8 + Math.random() * 2.6) + "s";
+    c.style.animationDelay = (Math.random() * 1.2) + "s";
+    box.appendChild(c);
+  }
+}
+function fillBig(){
+  const list = document.getElementById("blist");
+  if (!list) return;
+  const rows = boardRows();
+  rows.forEach((x, i) => { x.rank = (i > 0 && rows[i-1].score === x.score) ? rows[i-1].rank : i + 1; });
+  const n = rows.length;
+  if (cer.shown > n) cer.shown = n;
+  list.classList.toggle("many", n > 8);
+  const first = new Map();
+  for (const [k, e] of brows) first.set(k, e.getBoundingClientRect().top);
+  const keep = new Set();
+  rows.forEach((x, i) => {
+    const k = x.name.toLowerCase(); keep.add(k);
+    let e = brows.get(k);
+    if (!e){ e = bigRow(); brows.set(k, e); }
+    const hid = cer.on && i < n - cer.shown;
+    const kids = e.children;
+    kids[0].textContent = String(x.rank);
+    kids[1].textContent = hid ? "? ? ?" : x.name;
+    kids[2].firstChild.style.width = (hid ? 0 : Math.round(x.score / 6 * 100)) + "%";
+    kids[3].textContent = hid ? "" : String(x.score);
+    e.classList.toggle("hid", hid);
+    e.classList.toggle("top1", !hid && x.rank === 1 && x.score > 0);
+    const prev = e.dataset.score;
+    if (prev !== undefined && Number(prev) < x.score && !hid){
+      e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump");
+    }
+    e.dataset.score = String(x.score);
+    list.appendChild(e);
+  });
+  for (const [k, e] of brows) if (!keep.has(k)){ e.remove(); brows.delete(k); }
+  for (const [k, e] of brows){
+    const f = first.get(k); if (f === undefined) continue;
+    const d = f - e.getBoundingClientRect().top;
+    if (Math.abs(d) > 1){
+      e.style.transition = "none"; e.style.transform = "translateY(" + d + "px)";
+      void e.offsetWidth; e.style.transition = ""; e.style.transform = "";
+    }
+  }
+  fillLeft(rows);
+  const empty = document.getElementById("bempty"); if (empty) empty.style.display = n ? "none" : "block";
+  const t = document.getElementById("btitle"); if (t) t.textContent = cer.on ? "Siegerehrung" : "Rangliste";
+  const sub = document.getElementById("bsub");
+  if (sub){
+    const rr = revealedRounds();
+    sub.textContent = cer.on ? (cer.shown < n ? "Platz für Platz, von hinten nach vorne." : "Herzliche Gratulation!")
+      : (rr === 0 ? "Noch keine Probe aufgelöst." : (rr >= 6 ? "Alle sechs Proben aufgelöst." : "Nach Probe " + rr + " von 6."));
+  }
+  const bb = document.getElementById("bbtns");
+  if (bb){
+    while (bb.firstChild) bb.removeChild(bb.firstChild);
+    if (!cer.on){
+      const b = el("button", null, "Siegerehrung starten"); b.onclick = cerStart; b.disabled = !n; bb.appendChild(b);
+    } else {
+      const b0 = el("button", "ghost", "Beenden"); b0.onclick = cerStop; bb.appendChild(b0);
+      const b1 = el("button", "alt", "Zurück"); b1.onclick = cerPrev; b1.disabled = cer.shown < 1; bb.appendChild(b1);
+      const b2 = el("button", null, cer.shown < n ? "Nächster Platz" : "Fertig"); b2.onclick = cerNext; b2.disabled = cer.shown >= n; bb.appendChild(b2);
+    }
+  }
+  const win = document.getElementById("bwin");
+  if (win){
+    const show = cer.on && n > 0 && cer.shown >= n;
+    if (show && !winShown){
+      while (win.firstChild) win.removeChild(win.firstChild);
+      const ws = rows.filter(x => x.rank === 1);
+      win.appendChild(el("div", "disc ser", "1"));
+      win.appendChild(el("h2", null, ws.length > 1 ? "Gewonnen haben" : "Gewonnen hat"));
+      win.appendChild(el("p", "wn", ws.map(x => x.name).join(" und ")));
+      win.appendChild(el("p", "wp", ws[0].score + " von 6 Glacen erraten"));
+      confetti(win);
+    }
+    winShown = show;
+    win.classList.toggle("on", show);
+  }
+}
+
 /* ---------- KI-Schiedsrichter (läuft nur auf dem Gerät der Spielleitung) ---------- */
 let aiModel = null, aiModelIdx = 0, aiStatus = "idle", aiPauseUntil = 0, judgeTimer = null;
 const judging = new Set();
@@ -603,6 +868,9 @@ function buildHost(){
   qc.appendChild(el("p", "muted", "Teams scannen oder öffnen:"));
   const qr = el("div"); qr.id = "qr"; qc.appendChild(qr);
   qc.appendChild(el("p", "url", teamURL()));
+  const bl = el("a", null, "Beamer-Ansicht öffnen (Probe und Rangliste live)"); bl.href = boardURL(); bl.target = "_blank"; bl.rel = "noopener";
+  bl.style.cssText = "display:inline-block;margin-top:12px;font-weight:600;color:var(--ink)";
+  qc.appendChild(bl);
   left.appendChild(qc);
   drawQR(qr, 0);
 
@@ -647,12 +915,12 @@ function buildHost(){
   right.appendChild(back);
   app.appendChild(statusBar());
 }
-function drawQR(box, tries){
+function drawQR(box, tries, size){
   if (window.QRCode){
-    try { new window.QRCode(box, { text: teamURL(), width: 190, height: 190, colorDark: "#231F20", colorLight: "#ffffff" }); }
+    try { new window.QRCode(box, { text: teamURL(), width: size || 190, height: size || 190, colorDark: "#231F20", colorLight: "#ffffff" }); }
     catch(e){ box.style.display = "none"; }
   } else if (tries < 5){
-    setTimeout(() => drawQR(box, tries + 1), 800);
+    setTimeout(() => drawQR(box, tries + 1, size), 800);
   } else {
     box.style.display = "none";
   }
@@ -682,10 +950,10 @@ if (!firebaseConfig.apiKey || !firebaseConfig.databaseURL){
       G = { host: v.host || null, state: v.state || { round:0, reveal:false }, teams: v.teams || {}, manual: v.manual || {}, verdict: v.verdict || {} };
       if (!ready){
         ready = true;
-        if (local.role === "host"){ if (isHost()) startHeartbeat(); else claimHost(true); }
+        if (VIEW !== "board" && local.role === "host"){ if (isHost()) startHeartbeat(); else claimHost(true); }
       }
       render();
-      if (local.role === "host" && isHost()) scheduleJudge();
+      if (VIEW !== "board" && local.role === "host" && isHost()) scheduleJudge();
     }, err => {
       fatal("Datenbank nicht erreichbar", "Sind die Regeln in Firebase veröffentlicht und ist die Realtime Database angelegt? (" + (err && (err.code || err.message)) + ")");
     });
