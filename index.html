@@ -94,7 +94,7 @@ body.board .wrap{max-width:none;padding:0}
 .bhead img{width:clamp(46px,4.6vw,66px);height:auto;flex:none}
 .bsub{font-size:clamp(16px,1.6vw,22px);color:var(--muted);margin:0}
 .blist{position:relative}
-.brow{display:grid;grid-template-columns:clamp(44px,4.4vw,60px) minmax(0,1.3fr) minmax(0,1fr) clamp(56px,5vw,84px);
+.brow{display:grid;grid-template-columns:clamp(44px,4.4vw,60px) minmax(0,2.4fr) minmax(36px,1fr) clamp(56px,5vw,84px);
   align-items:center;gap:clamp(12px,1.6vw,24px);padding:clamp(8px,1.3vh,14px) clamp(12px,1.4vw,22px);border-radius:16px;
   background:var(--lav);margin-bottom:clamp(6px,1vh,12px);transition:transform .7s cubic-bezier(.2,.8,.2,1),background .4s,opacity .4s}
 .brk{width:clamp(40px,4vw,56px);height:clamp(40px,4vw,56px);border-radius:50%;background:var(--pink);display:flex;align-items:center;
@@ -121,6 +121,8 @@ body.board .wrap{max-width:none;padding:0}
 .bwin h2{font-size:clamp(22px,2.6vw,36px);color:var(--muted);margin:0 0 1vh}
 .bwin .wn{font-family:"Bookman Old Style",Georgia,serif;font-weight:700;font-size:clamp(44px,7vw,110px);line-height:1.05;margin:0 0 2vh}
 .bwin .wp{font-size:clamp(18px,2vw,28px);margin:0}
+.bwin > :not(.conf){position:relative;z-index:1}
+.bwin .conf{z-index:0}
 .conf{position:absolute;top:-4vh;width:14px;height:14px;border-radius:50%;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
 </style>
@@ -628,7 +630,7 @@ function cerPrev(){ if (!cer.on) return; if (cer.shown > 0) cer.shown--; fillBig
 document.addEventListener("keydown", ev => {
   if (VIEW !== "board" || ev.target && ev.target.tagName === "INPUT") return;
   const k = ev.key;
-  if (k === " " || k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || k === "Enter"){ ev.preventDefault(); cerNext(); }
+  if (k === " " || k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || k === "Enter"){ ev.preventDefault(); if (cer.on || revealedRounds() > 0) cerNext(); }
   else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp" || k === "Backspace"){ ev.preventDefault(); cerPrev(); }
   else if (k === "Escape"){ cerStop(); }
 });
@@ -703,7 +705,7 @@ function fillBig(){
   if (bb){
     while (bb.firstChild) bb.removeChild(bb.firstChild);
     if (!cer.on){
-      const b = el("button", null, "Siegerehrung starten"); b.onclick = cerStart; b.disabled = !n; bb.appendChild(b);
+      if (n && revealedRounds() > 0){ const b = el("button", null, "Siegerehrung starten"); b.onclick = cerStart; bb.appendChild(b); }
     } else {
       const b0 = el("button", "ghost", "Beenden"); b0.onclick = cerStop; bb.appendChild(b0);
       const b1 = el("button", "alt", "Zurück"); b1.onclick = cerPrev; b1.disabled = cer.shown < 1; bb.appendChild(b1);
